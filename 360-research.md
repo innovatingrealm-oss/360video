@@ -1,0 +1,52 @@
+# Fast 360° video on a single GPU
+
+Research review • 20 December 2026 • No local model benchmarks yet
+
+**Recommendation.** Start with a text prompt and generate a short, monoscopic video covering 360° horizontally and 180° vertically. Use a fixed viewpoint in an empty courtyard with a fountain. A viewer can turn freely. Moving water tests motion while columns and railings make geometric errors obvious. Stereo, walking around the scene and long uninterrupted shots are separate research goals.
+
+The initial benchmark targets a single hosted GPU. Training fit and speed still need measurement. The project prioritizes permissive components that allow commercial use.
+
+## Observer placement and playback
+
+Choose one camera origin per clip before generating the sphere. Default to standing at 1.65 m above the local walkable floor, with seated at 1.20 m, custom eye height and an explicit aerial mode. These are adjustable creative presets. Keep the camera stationary and level throughout the clip. Aim the starting yaw toward a named landmark. Never tilt down automatically to center it.
+
+For the courtyard, select an anchor at the fountain center and a bearing from it. Place the camera at the requested horizontal distance along that bearing, then measure the floor directly below the camera. Reject obstructed, unsupported or colliding placements instead of silently raising the camera. Save the anchor, bearing, horizontal distance, local floor elevation, eye height, world position, initial yaw and scene seed with the render. Check the entire sphere again after changing position.
+
+**Calibration experiment.** Use the same layout, lighting and animation seed for four renders. Cross seated and standing heights with 3 m and 6 m distances from the fountain center. Include a 1.20 m vertical reference post on the same level floor at the anchor. Its top should align with the level horizon when seated. When standing, it should appear about 8.5° below the horizon at 3 m and 4.3° below at 6 m. Check the post and architecture for drift across frames. Repeat the wrap test with a foreground structure crossing the seam. Keep matched renders in one dataset split.
+
+**Control limits.** Blender can place the camera in meters. The [PanoWan CLI](https://github.com/VariantConst/PanoWan/blob/main/src/diffsynth/scripts/test.py) exposes output pixel dimensions and prompt controls. For the text baseline, test seated and standing descriptions across matched seeds and log perceived viewpoint separately from requested values. Treat numeric control as unverified. If exact placement matters, retain a rendered 3D scene as the geometry reference and evaluate depth-conditioned generation against it before exposing metric controls for AI video.
+
+**Viewer.** Use the same mono sphere for phone and headset. Allow phone drag, gyro and adjustable field of view. Use headset orientation and runtime-provided per-eye projections in VR. Keep the panorama centered on the viewer without adding tracked height to the captured height. Allow yaw recentering. A change in physical eye position requires a new view. Leaning or walking with correct parallax needs a separate spatial representation.
+
+## Model decision
+
+| Candidate | Evidence | Decision |
+|---|---|---|
+| [Wan 2.1 T2V 1.3B](https://huggingface.co/Wan-AI/Wan2.1-T2V-1.3B) + [PanoWan code](https://github.com/VariantConst/PanoWan) and [adapter](https://huggingface.co/YOUSIKI/PanoWan) | All three list Apache 2.0. PanoWan adapts the video model to spherical geometry and shifts the seam during denoising. | Run the published adapter first. Keep it as the quality reference. |
+| [TurboDiffusion](https://github.com/thu-ml/TurboDiffusion) and [TurboWan 1.3B](https://huggingface.co/TurboDiffusion/TurboWan2.1-T2V-1.3B-480P) | Both list Apache 2.0. The [paper, §2](https://arxiv.org/html/2512.16093v1) reports 184 to 1.9 seconds for diffusion on a five-second flat 480p example on a 5090. Text encoding and VAE decoding are excluded. | Time the stock fast model as a control. Its distilled weights, sparse attention and quantization make adapter compatibility an experiment. |
+| [SPW-Nav](https://alaya-lab.github.io/SPW-Nav/) | Starts from a panorama. Reports 2048×1024 at 26.6 fps on **eight H200s**. Project page lists code and dataset as forthcoming. | Evidence for streaming at scale. No single-card promise. |
+| [Self Forcing](https://github.com/guandeh17/Self-Forcing) | Demonstrates streaming flat video on a 4090 using cached attention and causal generation. | Consider only if live interaction becomes essential. Would need spherical adaptation and drift tests. |
+| [CubeComposer](https://github.com/TencentARC/CubeComposer) | Expands an existing perspective video to 4K 360°. Its [license](https://github.com/TencentARC/CubeComposer/blob/main/LICENSE) limits use to academic purposes. | Exclude from the commercial path. |
+
+The [PanoWan paper, p. 7](https://openreview.net/pdf?id=7VLxvVEtHh#page=7) reports rank 64, 21.9M trainable parameters, 81 frames at 896×448, 200k iterations and eight H100s for about 18 hours. That is roughly 144 H100 GPU-hours for their training run. It does not predict local fine-tuning time. A custom LoRA is a small set of learned updates that depends on the base model. Keep the base identifier, upstream adapter, changes and license notices with each release. Review [Apache §4](https://www.apache.org/licenses/LICENSE-2.0) before distribution. Upstream training data provenance remains a separate consideration.
+
+## First experiment and speed target
+
+1. Pin code revisions and model hashes. Check CUDA and PyTorch support for the allocated GPU. The [project configuration](https://github.com/VariantConst/PanoWan/blob/main/pyproject.toml) pins a specific FlashAttention wheel. Check Python, CUDA and PyTorch compatibility before installing it.
+2. Run the [reference CLI](https://github.com/VariantConst/PanoWan/blob/main/src/diffsynth/scripts/test.py) at 896×448, 50 steps. The [pipeline](https://github.com/VariantConst/PanoWan/blob/main/src/diffsynth/pipelines/wan_video.py) defaults to 81 frames. At 15 fps that is 5.4 s. Inject [spherical metadata](https://github.com/google/spatial-media) and verify playback in a 360° viewer. A 90° view spans only 224 horizontal source pixels at the equator. This is a preview.
+3. Screen at 50, 30 and 20 steps with identical prompts and seeds. Use a fountain courtyard, a warehouse with a swaying chain and a glass atrium with drifting shadows. Require visible motion, stable straight lines and no obvious join through a full turn. Inspect up and down. Reject clips with people, frozen motion or cuts. Compare seam pixel changes to nearby column changes over time, then review the seam centered in a perspective view. A blurry or frozen clip can fool a numerical test.
+4. For finalists use ten prompts × three seeds. Keep the model resident. Report cold start separately, then median and p95 warm prompt-to-playable-file seconds, peak VRAM and accepted clips per hour. Synchronize GPU timing. Break out text, denoising, VAE decode, MP4 and tagging. Proposed gate of 24/30 acceptable clips and median under 30 s. Stretch goal under 5.4 s. A fast completed clip still does not establish low first-frame latency for live streaming.
+5. Profile before changing weights. Try optimized attention, cached negative prompt embeddings, compilation at fixed dimensions and untiled decoding if memory permits. Change one factor at a time. If denoising dominates, test TurboWan in isolation, then verify layer mappings and circular operations in full precision where possible before quantizing. Teacher-generated data is outside the first dataset policy. If the only problem is speed, collecting more footage for a standard LoRA is unlikely to help.
+6. Promote to 2048×1024 only after passing the preview test. Evaluate wrap-aware, temporally consistent super-resolution alongside higher native resolution. Benchmark again. If near-instant architecture is essential, also test a cached panorama with rendered water and foliage in 3D. That offers interactive playback for a narrower set of effects.
+
+## Build a reproducible training set
+
+Follow the [data policy](DATA_POLICY.md). The [source register](footage-sources.csv) is for research only. All outside sources are on hold or excluded. For the first pilot render 40 original procedural courtyard layouts with five motion variants each in [Blender Cycles](https://docs.blender.org/manual/en/latest/render/cycles/object_settings/cameras.html). Use procedural skies and materials. Split by layout before rendering into 32 training, four validation and four test scenes. Review every frame before use. At 15 fps prepare 81-frame clips with captions describing geometry, motion and light. Keep all variants of a layout together. Results on these scenes cannot establish performance on real footage.
+
+## Train only after diagnosing a repeatable failure
+
+The [trainer](https://github.com/VariantConst/PanoWan/blob/main/src/diffsynth/scripts/train.py) has separate data processing and training stages. Its default 832×480 crop is a trap. Override dimensions to **896×448**, set 81 frames, and pre-split long footage since preprocessing takes the first window at those settings. Keep training files under train/ and use metadata.csv with file_name and text columns. Cache latents and text embeddings once per prepared variant. Regenerate caches after preprocessing changes.
+
+For domain adaptation, initialize from the released adapter only after verifying its rank, scaling, matching keys and unchanged baseline output. Preserve an immutable copy. For an independent adapter, initialize a fresh LoRA on Wan with the spherical pipeline, accepting a larger data requirement. Start with BF16, batch one, gradient checkpointing, four accumulation steps and a conservative 1e-5 learning rate for continued training. These are pilot settings. Verify gradients and save/reload on eight clips first. Measure 100 optimizer updates, then estimate runtime from observed seconds per update. If memory runs out, try 33 frames at 640×320 and revalidate at full preview size.
+
+Compare checkpoints at 250, 500 and 1,000 updates against the original on held-out prompts. Stop if geometry or motion deteriorates or validation stalls. Use untouched test layouts once for the final decision. Deliver the adapter, provenance register, prompts, seeds, benchmark results and representative failures together.

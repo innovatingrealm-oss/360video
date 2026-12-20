@@ -1,0 +1,46 @@
+{
+  "Wan-AI/Wan2.1-T2V-1.3B": {
+    "revision": "37ec512624d61f7aa208f7ea8140a131f93afc9a",
+    "license": "apache-2.0",
+    "files": {
+      "Wan2.1_VAE.pth": {
+        "size": 507609880,
+        "sha256": "38071ab59bd94681c686fa51d75a1968f64e470262043be31f7a094e442fd981"
+      },
+      "diffusion_pytorch_model.safetensors": {
+        "size": 5676070424,
+        "sha256": "96b6b242ca1c2f24e9d02cd6596066fab6d310e2d7538f33ae267cb18d957e8f"
+      },
+      "google/umt5-xxl/special_tokens_map.json": {
+        "size": 6623,
+        "sha256": "7b8a9f5040adb67b5805abdfd42c1f8d0f3d0e711f10726580eb3789cd0ad61d"
+      },
+      "google/umt5-xxl/spiece.model": {
+        "size": 4548313,
+        "sha256": "e3909a67b780650b35cf529ac782ad2b6b26e6d1f849d3fbb6a872905f452458"
+      },
+      "google/umt5-xxl/tokenizer.json": {
+        "size": 16837417,
+        "sha256": "6e197b4d3dbd71da14b4eb255f4fa91c9c1f2068b20a2de2472967ca3d22602b"
+      },
+      "google/umt5-xxl/tokenizer_config.json": {
+        "size": 61728,
+        "sha256": "ed9a3a8b0faa71a70a32847e0435fe036e6e112d4df4edb7bb48a921e344dc05"
+      },
+      "models_t5_umt5-xxl-enc-bf16.pth": {
+        "size": 11361920418,
+        "sha256": "7cace0da2b446bbbbc57d031ab6cf163a3d59b366da94e5afe36745b746fd81d"
+      }
+    }
+  },
+  "YOUSIKI/PanoWan": {
+    "revision": "ce2b4b7fdfbecae87e90b19832d0cde5abb21dcc",
+    "license": "apache-2.0",
+    "files": {
+      "latest-lora.ckpt": {
+        "size": 87690690,
+        "sha256": "ce8fe342ee59c396091cd1cfdc1db4eca93090e74ca8825e575bef5f4803023f"
+      }
+    }
+  }
+}

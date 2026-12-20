@@ -1,0 +1,14 @@
+source,kind,license_or_terms,decision,reason_or_required_check,url
+Original tripod footage,real video,Document ownership and permissions,hold,Record 20 empty locations for 60 seconds each with natural motion and no crew visible,local
+Blender Cycles,synthetic video,Original procedural assets only,candidate,Review every rendered frame under DATA_POLICY.md,https://docs.blender.org/manual/en/latest/render/cycles/object_settings/cameras.html
+Poly Haven Courtyard,HDRI,CC0 asset,hold,Check reflections and people before use,https://polyhaven.com/a/courtyard
+Poly Haven Overcast Industrial Courtyard,HDRI,CC0 asset,hold,Asset license separate from website and API terms,https://polyhaven.com/a/overcast_industrial_courtyard
+Poly Haven Evening Museum Courtyard,HDRI,CC0 asset,hold,Use as light source for real 3D geometry,https://polyhaven.com/a/evening_museum_courtyard
+360TR Anitkabir,architecture video,CC BY 3.0 per Commons,hold,3840x2048 verify projection and padding plus people and edits before use,https://commons.wikimedia.org/wiki/File:An%C4%B1tkabir_(Atat%C3%BCrk_)_360_Derece_Video_Panorama_Gezinti_-_360_Degree_Video.webm
+NASA Fly Above Alaskan Glaciers,landscape video,NASA media guidelines and item credits,hold,Check camera sources GF030004 and GB030004 for stitching needs and third-party rights,https://svs.gsfc.nasa.gov/13711/
+NASA Inside Hurricane Maria,scientific visualization,NASA media guidelines and item credits,hold,Check projection overlays logos and third-party assets and omit audio,https://svs.gsfc.nasa.gov/4685/
+FAU-LMS UGC360,9-frame sequences,CC BY-SA 4.0 dataset plus individual licenses,hold,Check per-clip CSV and collection terms before any use. Too short for 81-frame training,https://huggingface.co/datasets/FAU-LMS/UGC360
+PanoVid,metadata and captions,Verify source rights separately,hold,Metadata does not clear source footage,https://github.com/VariantConst/PanoWan#dataset
+4K360Vid,video IDs and captions,CC BY-NC-SA 4.0,exclude,Noncommercial and no raw footage,https://huggingface.co/datasets/l-li/4K360Vid
+AVT-360-8K,real video,CC BY-NC 4.0,exclude,Noncommercial,https://github.com/Telecommunication-Telemedia-Assessment/AVT-360-8K
+Arcades v1,synthetic calibrated views and video,original procedural assets pending review,intake only,See dataset/README.md and screening records,dataset/source.py
